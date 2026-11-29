@@ -7,7 +7,8 @@ use it to assert actual deployment, reachability, or tenant ownership.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import UTC, datetime
+import hashlib
 import json
 import re
 import sqlite3
@@ -97,9 +98,20 @@ class TenantWorkloadInventoryStore:
                     tenant_id TEXT NOT NULL,
                     source TEXT NOT NULL CHECK (source IN ('ecs', 'eks')),
                     snapshot_json TEXT NOT NULL,
+                    received_at TEXT,
+                    snapshot_sha256 TEXT,
                     PRIMARY KEY (tenant_id, source)
                 )"""
             )
+            columns = {
+                str(row[1]) for row in connection.execute(
+                    "PRAGMA table_info(tenant_workload_inventory)"
+                ).fetchall()
+            }
+            if "received_at" not in columns:
+                connection.execute("ALTER TABLE tenant_workload_inventory ADD COLUMN received_at TEXT")
+            if "snapshot_sha256" not in columns:
+                connection.execute("ALTER TABLE tenant_workload_inventory ADD COLUMN snapshot_sha256 TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database)
@@ -113,13 +125,28 @@ class TenantWorkloadInventoryStore:
         serialized = json.dumps(cleaned, sort_keys=True)
         if len(serialized.encode("utf-8")) > MAX_SNAPSHOT_BYTES:
             raise ValueError("normalized workload snapshot is too large")
+        digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+        received_at = datetime.now(UTC).isoformat()
         with self._connect() as connection:
+            previous = connection.execute(
+                "SELECT snapshot_json FROM tenant_workload_inventory WHERE tenant_id = ? AND source = ?",
+                (tenant_id, source),
+            ).fetchone()
+            if previous is not None:
+                current_snapshot = json.loads(previous["snapshot_json"])
+                old_generated = datetime.fromisoformat(current_snapshot["generated_at"])
+                new_generated = datetime.fromisoformat(cleaned["generated_at"])
+                if new_generated < old_generated:
+                    raise ValueError("out-of-order workload snapshot")
             connection.execute(
-                """INSERT INTO tenant_workload_inventory (tenant_id, source, snapshot_json)
-                VALUES (?, ?, ?)
-                ON CONFLICT(tenant_id, source)
-                DO UPDATE SET snapshot_json = excluded.snapshot_json""",
-                (tenant_id, source, serialized),
+                """INSERT INTO tenant_workload_inventory
+                    (tenant_id, source, snapshot_json, received_at, snapshot_sha256)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(tenant_id, source) DO UPDATE SET
+                    snapshot_json = excluded.snapshot_json,
+                    received_at = excluded.received_at,
+                    snapshot_sha256 = excluded.snapshot_sha256""",
+                (tenant_id, source, serialized, received_at, digest),
             )
         return cleaned
 
@@ -132,3 +159,21 @@ class TenantWorkloadInventoryStore:
                 (tenant_id, source),
             ).fetchone()
         return json.loads(row["snapshot_json"]) if row is not None else None
+
+    def receipt(self, tenant_id: str, source: str) -> dict[str, str] | None:
+        """Server-recorded custody metadata; never proof of AWS source ownership."""
+        if not tenant_id or source not in {"ecs", "eks"}:
+            return None
+        with self._connect() as connection:
+            row = connection.execute(
+                """SELECT received_at, snapshot_sha256
+                FROM tenant_workload_inventory WHERE tenant_id = ? AND source = ?""",
+                (tenant_id, source),
+            ).fetchone()
+        if row is None or row["received_at"] is None or row["snapshot_sha256"] is None:
+            return None  # Pre-migration inventory must not gain fabricated receipt times.
+        return {
+            "received_at": str(row["received_at"]),
+            "snapshot_sha256": str(row["snapshot_sha256"]),
+            "verification_status": "operator_provided_unverified",
+        }
