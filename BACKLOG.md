@@ -4,9 +4,9 @@ An engineering-ready item includes the customer problem, safe scope, acceptance 
 
 | Priority | Item | Acceptance / user value | Status |
 | --- | --- | --- | --- |
-| P0 | Complete PR #223 tenant-partitioned inventory and #224 Grype update | Existing CI/CodeQL green; review and merge according to protections | Open, green checks at 2026-11-19 audit |
-| P0 | Adopt Mad Mallard repo governance and verified badges | Root docs, accurate badges, validation in CI, no false license or release claims | In progress |
-| P0 | Verified AWS discovery provenance | Same-tenant, authenticated source proof before report enrichment | Planned, Sprint 82 |
+| P0 | Tenant-partitioned ECS/EKS inventory | Ingestion remains tenant-scoped and unverified; CI green | Completed, PR #223 merged |
+| P0 | Adopt Mad Mallard repo governance and verified badges | Root docs, accurate badges, validation in CI | Completed, PR #225 merged |
+| P0 | Server inventory custody and verified AWS discovery provenance | Timestamp and SHA-256 receipts now; authenticated AWS account/tenant proof still required before enrichment | Sprint 82, in progress |
 | P1 | SMB scan → triage → remediation report | Operator completes practical workflow without hand-editing JSON | Planned, Sprint 83 |
 | P1 | First-run Docker Compose demo and LAN-safe documentation | Verified install, health endpoint, login and sample scan | Planned, Sprint 83 |
 | P1 | Pilot with small MSP / web agency | Obtain actual workflow feedback and willingness-to-pay evidence | Planned, Sprint 84 |

@@ -690,6 +690,7 @@ def create_app(
                 "workload_count": cleaned["workload_count"],
                 "generated_at": cleaned["generated_at"],
                 "provenance": "operator_provided_unverified",
+                "receipt": get_inventory_store().receipt(tenant_id, source),
             },
             headers={"Cache-Control": "private, no-store"},
         )
@@ -703,7 +704,12 @@ def create_app(
         if snapshot is None:
             raise HTTPException(status_code=404, detail="inventory snapshot not found")
         return JSONResponse(
-            {"source": source, "provenance": "operator_provided_unverified", "snapshot": snapshot},
+            {
+                "source": source,
+                "provenance": "operator_provided_unverified",
+                "snapshot": snapshot,
+                "receipt": get_inventory_store().receipt(tenant_id, source),
+            },
             headers={"Cache-Control": "private, no-store"},
         )
 
