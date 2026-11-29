@@ -6,21 +6,23 @@
 
 - Sprints 0–80: completed security scanning, CLI/API/web operations, tenant/project isolation, policy and release workflows, and extensive authentication and CI hardening. See [detailed sprint records](docs/REMAINING_SPRINTS.md).
 - Sprint 81 increments 1–4: immutable ECR → ECS/EKS workload association (#218), opt-in report binding (#219), tenant-scoped report context reads (#220), persisted evidence scope checks (#221).
-- Sprint 81 increment 5, **PR #223**: operator-provided ECS/EKS tenant-partitioned inventory ingestion; checks green as of standards audit but merge pending. Treat such snapshots as unverified. Do not mark delivered until merged.
+- Sprint 81 increment 5, **PR #223**: merged tenant-partitioned operator-provided ECS/EKS inventory ingestion; snapshots remain unverified.
 
-## Current — Sprint 81: Safe cloud context foundations
+## Completed — Sprint 81: Safe cloud context foundations
 
 **Goal:** Make workload context trustworthy enough for future vulnerability report enrichment without confusing an uploaded snapshot with authenticated AWS discovery.
 
-**In scope:** Complete #223; review tenant/session authorization and bounded persistence; document source provenance; add regression tests for cross-tenant isolation, malformed snapshots, and lifecycle/restart behavior.
+**Delivered:** Tenant-partitioned snapshot persistence, cross-tenant regression tests, bounded validation, and fail-closed report context reads.
 
 **Acceptance:** Every persisted snapshot is scoped to the authenticated tenant; invalid input cannot replace valid inventory; only verified provenance may be used to modify vulnerability priority or assert deployment. CI/CodeQL green. No new paid infrastructure.
 
 **Explicitly deferred:** Claims of internet exposure, effective IAM privilege, runtime execution, automatic cloud account ownership, paid graph services and production auto-remediation.
 
-## Candidate Sprint 82 — Verified discovery linkage
+## Current — Sprint 82: Inventory custody and verified discovery linkage
 
-**Goal:** Bind approved AWS discovery configuration and tenant-owned credentials to inventory provenance; prevent operator-provided snapshots from being treated as cloud-verified.
+**Goal:** Establish server-recorded custody metadata as a prerequisite for future authenticated AWS discovery; prevent operator-provided snapshots from being treated as cloud-verified.
+
+**Increment 1:** Server-generated receive timestamp and canonical SHA-256 for each tenant/source snapshot; reject older discovery timestamps, preserve legacy records without fabricated receipts. Add API and regression tests. The receipt proves only custody by this service, **not** AWS discovery or ownership.
 
 **Acceptance:** Evidence describes who/what/when performed discovery, remains tenant-scoped, and fails closed when stale or inaccessible. Regression tests show no cross-tenant linkage. No paid dependencies.
 
