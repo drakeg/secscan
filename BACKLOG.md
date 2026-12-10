@@ -6,6 +6,7 @@ An engineering-ready item includes the customer problem, safe scope, acceptance 
 | --- | --- | --- | --- |
 | P0 | Tenant-partitioned ECS/EKS inventory | Ingestion remains tenant-scoped and unverified; CI green | Completed, PR #223 merged |
 | P0 | Adopt Mad Mallard repo governance and verified badges | Root docs, accurate badges, validation in CI | Completed, PR #225 merged |
+| P0 | Unified white-label workspace and reports | Tenant owner configures DB-backed company identity; dashboard, auth, public pages and reports share one identity | Sprint 83 priority, increment 1 in progress |
 | P0 | Server inventory custody and verified AWS discovery provenance | Timestamp and SHA-256 receipts now; authenticated AWS account/tenant proof still required before enrichment | Sprint 82, in progress |
 | P1 | SMB scan → triage → remediation report | Operator completes practical workflow without hand-editing JSON | Planned, Sprint 83 |
 | P1 | First-run Docker Compose demo and LAN-safe documentation | Verified install, health endpoint, login and sample scan | Planned, Sprint 83 |
