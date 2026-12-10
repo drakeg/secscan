@@ -21,9 +21,11 @@ class BrandingUpdate(BaseModel):
     @field_validator("company_name", "tagline")
     @classmethod
     def no_control_characters(cls, value: str) -> str:
+        if any(ord(char) < 32 or ord(char) == 127 for char in value):
+            raise ValueError("branding text must contain no control characters")
         cleaned = value.strip()
-        if not cleaned or any(ord(char) < 32 or ord(char) == 127 for char in cleaned):
-            raise ValueError("branding text must be nonblank and contain no control characters")
+        if not cleaned:
+            raise ValueError("branding text must be nonblank")
         return cleaned
 
     @field_validator("accent_color")
