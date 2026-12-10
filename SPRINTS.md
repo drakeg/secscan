@@ -26,6 +26,16 @@
 
 **Acceptance:** Evidence describes who/what/when performed discovery, remains tenant-scoped, and fails closed when stale or inaccessible. Regression tests show no cross-tenant linkage. No paid dependencies.
 
+## Sprint 83 — White-label SMB MVP (active first increment)
+
+**Goal:** Let an MSP deploy one integrated scanner workspace and configure its own visual identity without editing source code.
+
+**Increment 1:** Database-backed, tenant-scoped company name, subtitle and validated accent color; owner-only settings API and dashboard form; startup defaults and cross-tenant regression tests.
+
+**Next:** Apply the same brand identity to authentication, public pages and generated HTML/PDF reports with safe, attributable scanner notices; add a logo upload pipeline with size, type and sanitization controls. Do not claim complete white-label coverage until every surface is verified.
+
+**Acceptance:** Owner changes survive restart; non-owner cannot alter settings; changing one tenant does not affect another; report attribution and licenses remain intact; Docker and Python CI pass.
+
 ## Candidate Sprint 83 — SMB remediation workflow
 
 **Goal:** Provide a small, useful web flow: pick an authorized scan, review prioritized findings and evidenced workload references, export a customer-readable action report.
