@@ -18,3 +18,7 @@ An engineering-ready item includes the customer problem, safe scope, acceptance 
 **Commercial hypothesis:** Small MSPs and web agencies benefit from consistent scan evidence and customer-facing remediation reports. Candidate pricing **for validation only**: $49–$149/month per agency for self-hosted multi-client reports, or a fixed-fee initial audit. No customers, revenue, price acceptance or market demand have been verified.
 
 **Prioritization:** Security/CI failures supersede feature work; next focus is verified discovery provenance, followed by a complete demo, then pilot validation.
+
+## Dependency-maintenance consolidation — December 2026
+
+Trivy 0.77.0, cryptography <52 (allowing v51), Python Docker image 3.15.3 and CodeQL action 4.39.6 are consolidated into a single reviewable branch rather than seven overlapping dependency PRs (#232–#238). Existing Trivy image parity regression remains required. Run Python matrix, container smoke and CodeQL before merge; do not assume package compatibility from version numbers alone.
