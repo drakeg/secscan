@@ -19,7 +19,8 @@ from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from secscan.auth import User
+from secscan.auth import AuthStore, User
+from secscan.branding import BrandingUpdate, TenantBrandingStore
 from secscan.credential_tenancy import current_credential_tenant, reset_credential_tenant, set_credential_tenant
 from secscan.project_access import ProjectAccessStore
 from secscan.project_jobs import ProjectJobStore
@@ -156,6 +157,8 @@ def mount_web_ui(
     submit_job = _job_submitter(app)
     _initialize_job_manager(app)
     store = JobStore(database)
+    branding_store = TenantBrandingStore(database)
+    branding_auth = AuthStore(database)
     profile_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="secscan-ssh-profile")
     master_key = os.environ.get("SECSCAN_CREDENTIAL_KEY")
     credential_store = SshCredentialStore(database, master_key) if master_key else None
@@ -511,6 +514,25 @@ def mount_web_ui(
                     (job_id, tenant_id),
                 )
         return Response(status_code=204)
+
+    @app.get("/api/v1/branding")
+    def get_branding(request: Request) -> dict[str, object]:
+        actor = getattr(request.state, "secscan_user", None)
+        if not isinstance(actor, User) or not actor.enabled:
+            raise HTTPException(status_code=401, detail="authenticated tenant user required")
+        return {
+            **branding_store.get(actor.tenant_id).public(),
+            "can_edit": branding_auth.membership_role(actor.id, actor.tenant_id) == "owner",
+        }
+
+    @app.put("/api/v1/branding")
+    def put_branding(request: Request, update: BrandingUpdate) -> dict[str, object]:
+        actor = getattr(request.state, "secscan_user", None)
+        if not isinstance(actor, User) or not actor.enabled:
+            raise HTTPException(status_code=401, detail="authenticated tenant user required")
+        if branding_auth.membership_role(actor.id, actor.tenant_id) != "owner":
+            raise HTTPException(status_code=403, detail="tenant owner required")
+        return {**branding_store.put(actor.tenant_id, update).public(), "can_edit": True}
 
     app.mount("/", StaticFiles(directory=_WEB_ROOT, html=True), name="web")
     return app

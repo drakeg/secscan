@@ -12,12 +12,13 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">S</span><div><strong>secscan</strong><small>Security workspace</small></div></div>
+      <div class="brand"><span class="brand-mark">S</span><div><strong id="brand-company">secscan</strong><small id="brand-tagline">Security workspace</small></div></div>
       <nav>
         <button class="nav-item active" data-view="dashboard">Dashboard</button>
         <button class="nav-item" data-view="new-scan">New scan</button>
         <button class="nav-item" data-view="scans">Scans</button>
         <button class="nav-item" data-view="ssh-credentials">SSH credentials</button>
+        <button class="nav-item hidden" id="branding-nav" data-view="branding">Branding</button>
       </nav>
       <div class="sidebar-footer">
         <button id="api-token-button" class="secondary full">API token</button>
@@ -102,12 +103,25 @@
         </div>
       </section>
 
+      <section id="branding" class="view">
+        <div class="panel narrow">
+          <h2>Organization branding</h2>
+          <p>Customize this tenant's workspace. Branding does not remove scanner license notices or vendor attributions.</p>
+          <form id="branding-form">
+            <label>Company name<input id="branding-company" maxlength="80" required></label>
+            <label>Subtitle<input id="branding-tagline" maxlength="120" required></label>
+            <label>Accent color<input id="branding-accent" type="color" value="#16a34a"></label>
+            <div class="actions"><button class="primary" type="submit">Save branding</button></div>
+          </form>
+        </div>
+      </section>
       <section id="job-detail" class="view"><button id="back-to-scans" class="back-button">← Back to scans</button><div id="job-content"></div></section>
     </main>
   </div>
 
   <dialog id="token-dialog"><form method="dialog" id="token-form"><h2>API token</h2><p>If this service is configured with <code>SECSCAN_API_TOKEN</code>, enter it here. It is stored only in this browser tab.</p><input id="api-token" type="password" autocomplete="off" placeholder="Bearer token"><div class="actions"><button value="cancel" class="secondary">Cancel</button><button id="save-token" value="default" class="primary">Save token</button></div></form></dialog>
   <script src="/app.js"></script>
+  <script src="/branding.js"></script>
   <script src="/web_dast.js"></script>
   <script src="/dashboard.js"></script>
   <script src="/network_range.js"></script>
