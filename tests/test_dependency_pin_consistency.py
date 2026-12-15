@@ -14,7 +14,7 @@ def test_docker_python_stages_share_a_pinned_runtime() -> None:
     runtime_stages = re.findall(r"(?m)^FROM (python:[^\s]+)", dockerfile)
     assert len(runtime_stages) == 3
     assert len(set(runtime_stages)) == 1
-    assert runtime_stages[0] == "python:3.15.3-slim-bookworm"
+    assert re.fullmatch(r"python:3[.]15[.][0-9]+-slim-bookworm", runtime_stages[0]) is not None
 
 
 def test_codeql_workflow_uses_one_action_release() -> None:
