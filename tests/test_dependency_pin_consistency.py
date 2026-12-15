@@ -19,8 +19,8 @@ def test_docker_python_stages_share_a_pinned_runtime() -> None:
 
 def test_codeql_workflow_uses_one_action_release() -> None:
     workflow = (ROOT / ".github" / "workflows" / "codeql.yml").read_text(encoding="utf-8")
-    steps = re.findall(r"(?m)^\\s*uses: github/codeql-action/(init|analyze)@(\\S+)\\s*$", workflow)
+    steps = re.findall(r"(?m)^\s*uses: github/codeql-action/(init|analyze)@(\S+)\s*$", workflow)
     assert [name for name, _ in steps] == ["init", "analyze"]
     versions = [version for _, version in steps]
     assert len(set(versions)) == 1
-    assert re.fullmatch(r"v[0-9]+\\.[0-9]+\\.[0-9]+", versions[0]) is not None
+    assert re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", versions[0]) is not None
